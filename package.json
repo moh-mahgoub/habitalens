@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test solar.test.js",
+    "test": "node --test solar.test.js wind.test.js",
     "build": "vite build --base=/habitalens/",
     "check": "prettier --check *.js && eslint *.js && npm test && playwright test"
   },
