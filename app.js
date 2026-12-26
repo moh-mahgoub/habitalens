@@ -1,3 +1,4 @@
+import { DateTime } from "luxon";
 import "./style.css";
 import { day } from "./solar";
 import { wind } from "./wind";
@@ -17,7 +18,7 @@ let ar = false,
     clear: 2,
     shade: 0,
   },
-  date = new Date().toISOString().slice(0, 10),
+  date = DateTime.now().setZone(s.zone).toISODate(),
   idx = 132,
   tab = 0,
   stop,
@@ -36,7 +37,7 @@ function render() {
 <div id="mapbox"></div>
 <nav>${["Sun path|الشمس", "Camera|الكاميرا", "Wind|الرياح", "Report|التقرير"].map((x, i) => `<button class="${tab === i ? "active" : ""}">${x.split("|")[+ar]}</button>`).join("")}</nav>
 <div class="grid"><article><div id="view"></div><div id="clock"></div></article>
-<aside><small>${T("OUTWARD FACADE", "اتجاه الواجهة للخارج")}</small><h2 id="deg">${s.face}° ${["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(s.face / 45) % 8]}</h2><input aria-label="°" id="face" type="range" max="359" value="${s.face}"><div class="row" dir="ltr">N<span>E</span>S<span>W</span>N</div>
+<aside><small>${T("OUTWARD FACADE", "اتجاه الواجهة للخارج")}</small><h2 id="deg">${s.face}° ${["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(s.face / 45) % 8]}</h2><input aria-label="${T("Outward bearing", "اتجاه الواجهة")}" id="face" type="range" max="359" value="${s.face}"><div class="row" dir="ltr">N<span>E</span>S<span>W</span>N</div>
 <label>${T("Local date", "التاريخ المحلي")}<input type="date" min="1900-01-01" max="2099-12-31" id="date" value="${date}"></label>
 <div class="row">${["03-20", "06-21", "09-22", "12-21"].map((m, i) => `<button data-m="${m}">${T(["Mar", "Jun", "Sep", "Dec"], ["مارس", "يونيو", "سبتمبر", "ديسمبر"])[i]}</button>`).join("")}</div>
 <details><summary>${T("Window & obstacles", "النافذة والعوائق")}</summary>
@@ -151,7 +152,7 @@ ${[
   if (tab === 3) report(view, s, date, d, annual, T);
   if (tab < 2) {
     $("clock").innerHTML =
-      `<div class="row"><button id="play" aria-label="${T("Play or pause", "تشغيل أو إيقاف")}">▶</button><input aria-label="${T("Time", "الوقت")}" type=range id="slider" max="${d.path.length - 1}" value="${idx}"><b id="time"></b></div><center id="angle"></center>`;
+      `<div class="row"><button id="play" aria-label="${T("Play or pause", "تشغيل أو إيقاف")}">▶</button><input aria-label="${T("Time", "الوقت")}" type=range id="slider" max="${d.path.length - 1}" value="${idx}"><b id="time"></b></div><center id="angle"></center><center dir="ltr">${T("Direct sun", "الشمس المباشرة")} · ${d.periods.map((a) => a.join("–")).join(" / ") || "—"}</center>`;
     $("slider").oninput = (e) => {
       idx = +e.target.value;
       draw();

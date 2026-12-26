@@ -22,3 +22,28 @@ test("fallback", async ({ page: p }) => {
   await p.locator('[data-m="06-21"]').click();
   await expect(p.locator("#stats")).toContainText("Daylight");
 });
+test("permission denial and throttled wind preserve solar controls", async ({
+  page: p,
+}) => {
+  await p.addInitScript(() =>
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: {
+        getUserMedia: async () => {
+          throw new Error("denied");
+        },
+      },
+    }),
+  );
+  await p.route(/open-meteo\.com/, (r) =>
+    r.fulfill({ status: 429, headers: { "Access-Control-Allow-Origin": "*" } }),
+  );
+  await p.goto("./");
+  await p.getByRole("button", { name: "Camera", exact: true }).click();
+  await p.getByText("Start camera", { exact: true }).click();
+  await expect(p.locator("#view")).toContainText("Camera unavailable");
+  await p.getByText("Wind", { exact: true }).click();
+  await p.locator("#view button").first().click();
+  await expect(p.locator("#view")).toContainText("Rate limit");
+  await p.locator("nav button").first().click();
+  await expect(p.locator("#angle")).toContainText("Elevation");
+});
